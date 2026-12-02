@@ -9,16 +9,27 @@ const props = defineProps({
   },
 })
 
+// *で囲んだ斜体は使わず、*をそのまま文字として表示する(_ の斜体や **太字** はそのまま)
+function em(token) {
+  if (token.raw.startsWith('*')) {
+    return `*${this.parser.parseInline(token.tokens)}*`
+  }
+  return false
+}
+
+// ```で囲んだブロックの中身用: 改行はそのまま残す(<pre> の中なので <br> にしない)
+const inlineMarked = new Marked({ breaks: false, gfm: true, renderer: { em } })
+
 const marked = new Marked({
   breaks: true,
   gfm: true,
   renderer: {
-    // *で囲んだ斜体は使わず、*をそのまま文字として表示する(_ の斜体や **太字** はそのまま)
-    em(token) {
-      if (token.raw.startsWith('*')) {
-        return `*${this.parser.parseInline(token.tokens)}*`
-      }
-      return false
+    em,
+    // ```で囲んだブロックは、枠と改行・空白はそのままに、中の太字・スポイラーなどを効かせる
+    // (行頭4つの空白で書いたブロックは今までどおり文字のまま)
+    code(token) {
+      if (token.codeBlockStyle === 'indented') return false
+      return `<pre><code>${inlineMarked.parseInline(token.text)}</code></pre>\n`
     },
   },
 })
