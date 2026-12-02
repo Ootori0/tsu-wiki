@@ -1,5 +1,18 @@
 <script setup>
+// ログイン済みなら、戻る先(なければ表紙)へそのまま進む
+definePageMeta({
+  title: 'ログイン',
+  middleware: async (to) => {
+    const user = await useAuth().loadUserForRoute()
+    if (user) return navigateTo(safeRedirect(to.query.redirect))
+  },
+})
+
+const route = useRoute()
 const { fetchUser } = useAuth()
+// ログインが必要なページから来たとき(ログイン後にそのページへ戻る)
+const redirectTo = computed(() => safeRedirect(route.query.redirect))
+const fromProtected = computed(() => redirectTo.value !== '/')
 
 const name = ref('')
 const password = ref('')
@@ -17,9 +30,15 @@ const login = async () => {
     await fetchUser()
     // 閲覧権限で中身が変わる一覧や前のユーザーのPCなど、読み込み済みのデータを捨てる
     clearNuxtData()
-    await navigateTo('/')
+    await navigateTo(redirectTo.value)
   } catch (e) {
-    error.value = 'IDまたはパスワードが違います'
+    // 失敗が続いたときの待ち時間などはサーバーの文言を出す
+    const status = e?.statusCode ?? e?.response?.status
+    error.value = status === 401 || status === 400
+      ? 'IDまたはパスワードが違います'
+      : status === 429
+        ? (e?.data?.statusMessage ?? 'しばらく待ってから再度お試しください')
+        : 'ログインできませんでした。通信状況を確かめて、もう一度お試しください'
   } finally {
     loading.value = false
   }
@@ -30,17 +49,18 @@ const login = async () => {
   <div class="page">
     <div class="login-box">
       <h1 class="login-title">ログイン</h1>
+      <p v-if="fromProtected" class="login-note">このページを見るにはログインが必要です。ログインすると元のページに戻ります。</p>
 
       <form class="login-form" @submit.prevent="login">
-        <label class="login-label">ID</label>
-        <input v-model="name" type="text" class="login-input" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <label class="login-label" for="login-name">ID</label>
+        <input id="login-name" v-model="name" type="text" class="login-input" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" />
 
-        <label class="login-label">パスワード</label>
-        <input v-model="password" type="password" class="login-input" autocomplete="current-password" />
+        <label class="login-label" for="login-password">パスワード</label>
+        <PasswordInput id="login-password" v-model="password" class="login-input" autocomplete="current-password" enterkeyhint="go" />
 
-        <p v-if="error" class="login-error">{{ error }}</p>
+        <p v-if="error" class="login-error" role="alert">{{ error }}</p>
 
-        <button type="submit" class="login-btn" :disabled="loading">
+        <button type="submit" class="login-btn" :disabled="loading || !name.trim() || !password">
           {{ loading ? 'ログイン中...' : 'ログイン' }}
         </button>
       </form>
@@ -96,6 +116,13 @@ const login = async () => {
   font-size: 16px;
   color: var(--color-text, #000);
   background: var(--color-bg, #fff);
+}
+
+.login-note {
+  font-size: 0.8rem;
+  margin: -8px 0 12px;
+  color: var(--color-text, #000);
+  opacity: 0.75;
 }
 
 .login-error {

@@ -5,9 +5,10 @@
 //   入力中はキーボードの下に隠れる(キーボードの上に出ると入力欄が狭くなるため)。キーボードを閉じると押せる。
 //   削除など(#extra)は本文の末尾に置く(保存と離して押し間違いを防ぐ)
 // 入力中のスクロールはブラウザ標準に任せる
+// ・何か入力したあとに閉じようとしたら(キャンセル・枠の外・Esc・戻る)、捨ててよいか確かめる
 const open = defineModel({ type: Boolean, default: false })
 
-defineProps({
+const props = defineProps({
   title: { type: String, default: '' },
   saveLabel: { type: String, default: '保存' },
   saveDisabled: { type: Boolean, default: false },
@@ -18,19 +19,49 @@ defineProps({
 
 const emit = defineEmits(['save'])
 
+// 開いてから入力したか(保存ボタンのあるポップアップだけ確かめる)
+const dirty = ref(false)
+const showDiscard = ref(false)
+watch(open, (v) => {
+  if (v) dirty.value = false
+  else showDiscard.value = false
+})
+const markDirty = () => {
+  dirty.value = true
+}
+
 const close = () => {
   open.value = false
+}
+// 閉じる操作: 入力したあとなら確かめてから閉じる
+const requestClose = () => {
+  if (dirty.value && !props.hideSave) showDiscard.value = true
+  else close()
+}
+
+const dialogEl = ref(null)
+useDialogBehavior(open, { onClose: requestClose, root: dialogEl })
+
+// 入力欄が1つだけのポップアップ(名前の追加など)は Enter で保存する
+// (複数の欄があるものは途中で保存されないよう何もしない。日本語の変換を確定する Enter も除く)
+const onEnter = (e) => {
+  if (e.isComposing || e.keyCode === 229 || props.hideSave || props.saveDisabled) return
+  if (e.target?.tagName !== 'INPUT') return
+  const fields = dialogEl.value?.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea, select')
+  if (fields?.length !== 1) return
+  e.preventDefault()
+  emit('save')
 }
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="open" class="overlay" @click.self="close">
-        <div class="dialog" role="dialog" :aria-label="title">
+      <div v-if="open" class="overlay" @click.self="requestClose">
+        <div ref="dialogEl" class="dialog" role="dialog" aria-modal="true" :aria-label="title" @input="markDirty" @change="markDirty" @keydown.enter="onEnter">
           <div class="dialog-head">
             <span class="dialog-title">{{ title }}</span>
-            <button class="close-btn" aria-label="閉じる" @click="close">
+            <button class="close-btn" aria-label="閉じる" @click="requestClose">
               <v-icon icon="mdi-close" size="20" />
             </button>
           </div>
@@ -44,7 +75,7 @@ const close = () => {
 
           <div class="dialog-actions">
             <button v-if="!hideSave" class="action-btn action-save" :disabled="saveDisabled" @click="emit('save')">{{ saveLabel }}</button>
-            <button class="action-btn action-cancel" @click="close">{{ cancelLabel }}</button>
+            <button class="action-btn action-cancel" @click="requestClose">{{ cancelLabel }}</button>
             <div v-if="$slots.extra" class="actions-extra">
               <slot name="extra" />
             </div>
@@ -52,6 +83,14 @@ const close = () => {
         </div>
       </div>
     </Transition>
+    <ConfirmDialog
+      v-model="showDiscard"
+      title="入力を破棄"
+      message="入力した内容は保存されていません。破棄して閉じますか?"
+      confirm-label="破棄して閉じる"
+      cancel-label="入力を続ける"
+      @confirm="close"
+    />
   </Teleport>
 </template>
 

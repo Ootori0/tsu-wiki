@@ -33,12 +33,15 @@ const onUpdated = async () => {
 const close = () => {
   open.value = false
 }
+
+// Esc・戻るで閉じる。開いている間は後ろのページをスクロールさせない
+useDialogBehavior(open, { onClose: close, autofocus: false })
 </script>
 
 <template>
   <Transition name="fade">
     <div v-if="open" class="overlay" @click.self="close">
-      <div class="dialog" role="dialog" aria-label="所持金">
+      <div class="dialog" role="dialog" aria-modal="true" aria-label="所持金">
         <div class="dialog-head">
           <span class="dialog-title">所持金</span>
           <button class="close-btn" aria-label="閉じる" @click="close">

@@ -1,5 +1,5 @@
 <script setup>
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ middleware: 'auth', title: 'マイページ' })
 
 const { user, fetchUser } = useAuth()
 const { show } = useToast()
@@ -274,7 +274,21 @@ const tabOf = (id) => pcTabs.value[id] ?? 'basic'
 const setTab = (id, tab) => {
   pcTabs.value = { ...pcTabs.value, [id]: tab }
   if (tab === 'basic' && isEditing(id)) fitTextareas()
+  try {
+    sessionStorage.setItem('mypage-pc-tabs', JSON.stringify(pcTabs.value))
+  } catch {
+    // 保存できない環境では覚えない
+  }
 }
+// 店などから戻ったとき、PCごとに開いていたタブに戻す(このタブの間だけ覚える)
+onMounted(() => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('mypage-pc-tabs') ?? 'null')
+    if (saved && typeof saved === 'object') pcTabs.value = saved
+  } catch {
+    // 同上
+  }
+})
 
 // 閲覧モード / 編集モード(PCごとに切り替える)
 const editingPcIds = ref([])
@@ -819,7 +833,7 @@ const confirmPcDelete = async () => {
 
       <!-- パスワード変更(アコーディオン) -->
       <div class="password-accordion">
-        <button class="password-accordion-header" @click="passwordAccordionOpen = !passwordAccordionOpen">
+        <button class="password-accordion-header" :aria-expanded="passwordAccordionOpen" @click="passwordAccordionOpen = !passwordAccordionOpen">
           <span>パスワード変更</span>
           <span class="password-accordion-icon" :class="{ open: passwordAccordionOpen }">
             <svg viewBox="0 0 24 24" width="14" height="14">
@@ -828,16 +842,16 @@ const confirmPcDelete = async () => {
           </span>
         </button>
 
-        <div class="password-outer" :class="{ open: passwordAccordionOpen }">
+        <div class="password-outer" :class="{ open: passwordAccordionOpen }" :inert="!passwordAccordionOpen">
           <div class="password-inner">
             <label class="field-label">現在のパスワード</label>
-            <input v-model="currentPassword" type="password" class="field-input" autocomplete="current-password" />
+            <PasswordInput v-model="currentPassword" class="field-input" autocomplete="current-password" />
 
             <label class="field-label">新しいパスワード</label>
-            <input v-model="newPassword" type="password" class="field-input" autocomplete="new-password" />
+            <PasswordInput v-model="newPassword" class="field-input" autocomplete="new-password" />
 
             <label class="field-label">新しいパスワード(確認)</label>
-            <input v-model="newPasswordConfirm" type="password" class="field-input" autocomplete="new-password" />
+            <PasswordInput v-model="newPasswordConfirm" class="field-input" autocomplete="new-password" />
 
             <p v-if="passwordError" class="error-text">{{ passwordError }}</p>
             <p v-if="passwordSuccess" class="success-text">パスワードを変更しました</p>
@@ -863,7 +877,7 @@ const confirmPcDelete = async () => {
       <h2 class="pc-heading-title">あなたのPC</h2>
     </div>
     <p v-if="!myPcItems.length" class="empty">まだPCがありません</p>
-    <AccordionList :items="myPcItems" title-key="title" multiple :before-close="beforeClosePc" class="pc-list">
+    <AccordionList :items="myPcItems" title-key="title" multiple :before-close="beforeClosePc" storage-key="mypage-pcs" class="pc-list">
       <template #title="{ item }">
         <span>{{ item.title }}</span>
         <span v-if="item.is_lost" class="lost-tag">ロスト</span>
@@ -1151,7 +1165,7 @@ const confirmPcDelete = async () => {
     <button class="add-btn" @click="openPcCreate">＋ PCを作成</button>
 
     <!-- 自分の魔法一覧・魔道具・AF一覧(表示はアコーディオン、記入・編集はポップアップ) -->
-    <AccordionList :items="magicSections" multiple class="section-accordion">
+    <AccordionList :items="magicSections" multiple storage-key="mypage-sections" class="section-accordion">
       <template #title="{ item }">
         <span class="section-title">{{ item.title }}</span>
         <span class="section-count">{{ item.count }}件</span>

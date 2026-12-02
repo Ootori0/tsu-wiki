@@ -1,4 +1,5 @@
 <script setup>
+definePageMeta({ title: 'アカウント作成' })
 // 期限付きのアカウント作成リンク(/invite?t=トークン)
 const route = useRoute()
 const { user, fetchUser } = useAuth()
@@ -61,16 +62,16 @@ const register = async () => {
         <p class="login-note">このリンクの期限: {{ formatExpires(check.expiresAt) }}まで(1回だけ使えます)</p>
         <p v-if="user" class="login-note">いま {{ user.name }} でログインしています。作成すると新しいアカウントに切り替わります。</p>
 
-        <label class="login-label">ID</label>
-        <input v-model="name" type="text" class="login-input" maxlength="32" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <label class="login-label" for="invite-name">ID</label>
+        <input id="invite-name" v-model="name" type="text" class="login-input" maxlength="32" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
 
-        <label class="login-label">パスワード(8文字以上)</label>
-        <input v-model="password" type="password" class="login-input" autocomplete="new-password" />
+        <label class="login-label" for="invite-password">パスワード(8文字以上)</label>
+        <PasswordInput id="invite-password" v-model="password" class="login-input" autocomplete="new-password" />
 
-        <label class="login-label">パスワード(確認)</label>
-        <input v-model="passwordAgain" type="password" class="login-input" autocomplete="new-password" />
+        <label class="login-label" for="invite-password2">パスワード(確認)</label>
+        <PasswordInput id="invite-password2" v-model="passwordAgain" class="login-input" autocomplete="new-password" />
 
-        <p v-if="error" class="login-error">{{ error }}</p>
+        <p v-if="error" class="login-error" role="alert">{{ error }}</p>
 
         <button type="submit" class="login-btn" :disabled="loading || !name.trim() || !password">
           {{ loading ? '作成中...' : '作成してログイン' }}

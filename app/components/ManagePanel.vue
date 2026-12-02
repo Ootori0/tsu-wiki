@@ -21,7 +21,13 @@ const run = async (action, successMessage, errorMessage = '操作に失敗しま
 }
 
 const tabs = computed(() => props.tabs)
-const activeTab = ref(props.tabs[0])
+// 開いているタブはアドレス(?tab=)に残し、再読み込みしても同じタブを開く
+const route = useRoute()
+const router = useRouter()
+const activeTab = ref(props.tabs.includes(route.query.tab) ? route.query.tab : props.tabs[0])
+watch(activeTab, (tab) => {
+  router.replace({ query: { ...route.query, tab } })
+})
 const hasTab = (name) => props.tabs.includes(name)
 
 // --- アカウント管理 ---
@@ -355,6 +361,10 @@ const { data: moneyLogs, execute: loadMoneyLogs, pending: loadingLogs } = await 
 watch([activeTab, logPcId, logCategory], () => {
   if (activeTab.value === '所持金履歴') loadMoneyLogs()
 })
+// アドレスで所持金履歴のタブを開いたときも読み込む
+onMounted(() => {
+  if (activeTab.value === '所持金履歴') loadMoneyLogs()
+})
 
 // --- 履歴の削除(admin のみ) ---
 const { user, fetchUser } = useAuth()
@@ -464,6 +474,7 @@ const savePayouts = async () => {
         :key="tab"
         class="tab-btn"
         :class="{ active: activeTab === tab }"
+        :aria-pressed="activeTab === tab"
         @click="activeTab = tab"
       >
         {{ tab }}
@@ -719,7 +730,7 @@ const savePayouts = async () => {
         <label class="field-label">ID</label>
         <input v-model="userForm.name" class="field-input" />
         <label class="field-label">パスワード</label>
-        <input v-model="userForm.password" type="password" class="field-input" autocomplete="new-password" />
+        <PasswordInput v-model="userForm.password" class="field-input" autocomplete="new-password" />
       </template>
       <label class="field-label">{{ editingUserId ? '権限' : '初期権限' }}</label>
       <div class="chip-list">
@@ -755,7 +766,7 @@ const savePayouts = async () => {
       @save="saveName"
     >
       <label class="field-label">{{ NAME_KINDS[nameKind].label }}</label>
-      <input v-model="nameValue" class="field-input" @keydown.enter="saveName" />
+      <input v-model="nameValue" class="field-input" />
 
     </FormDialog>
 

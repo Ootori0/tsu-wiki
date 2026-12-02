@@ -1,6 +1,9 @@
 <script setup>
 const pc = defineModel({ type: Object, default: null })
 
+// Esc・戻るで閉じる。開いている間は後ろのページをスクロールさせない
+useDialogBehavior(computed(() => !!pc.value), { onClose: () => (pc.value = null), autofocus: false })
+
 // ステータスが1つでも入っていれば表示する
 const hasStats = computed(() => STAT_KEYS.some((k) => pc.value?.stats?.[k] !== undefined))
 const derived = computed(() => derivedStats(pc.value?.stats))
@@ -16,7 +19,7 @@ const statOf = (k) => {
 <template>
   <Transition name="fade">
     <div v-if="pc" class="overlay" @click.self="pc = null">
-      <div class="detail">
+      <div class="detail" role="dialog" aria-modal="true" :aria-label="pc.name">
         <div class="detail-band">
           <span class="band-label">{{ pc.affiliation || '無所属' }}</span>
           <button class="close-btn" aria-label="閉じる" @click="pc = null">

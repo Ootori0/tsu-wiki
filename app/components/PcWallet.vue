@@ -4,12 +4,13 @@ defineProps({
   pc: { type: Object, default: null },
 })
 const selectedId = defineModel({ type: Number, default: null })
+const selectId = useId()
 </script>
 
 <template>
   <div class="wallet">
-    <label class="wallet-label">使用するPC</label>
-    <select v-model="selectedId" class="wallet-select">
+    <label class="wallet-label" :for="selectId">使用するPC</label>
+    <select :id="selectId" v-model="selectedId" class="wallet-select">
       <option v-for="p in pcs" :key="p.id" :value="p.id">{{ p.name }}</option>
     </select>
     <div class="wallet-money">

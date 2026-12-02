@@ -1,4 +1,5 @@
 <script setup>
+definePageMeta({ title: '魔法' })
 const { data: fetchedTags } = await useCachedFetch('/api/tags', {
   key: 'tags-list',
 })
@@ -95,7 +96,7 @@ const togglePerm = (permName) => {
 
     <!-- 名前検索 -->
     <div class="search-row">
-      <input v-model="searchName" type="text" placeholder="名前で検索" class="search-input" />
+      <input v-model="searchName" type="search" placeholder="名前で検索" aria-label="名前で検索" class="search-input" enterkeyhint="search" @keydown.enter="$event.target.blur()" />
     </div>
 
     <!-- タグ選択式検索 -->
