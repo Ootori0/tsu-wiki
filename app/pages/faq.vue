@@ -1,4 +1,5 @@
 <script setup>
+definePageMeta({ title: 'よくある質問,裁定' })
 const { show } = useToast()
 // 追加・編集はログインしている人のみ
 const { user } = useAuth()
@@ -38,6 +39,14 @@ const pendingDeleteId = ref(null)
 
 const creating = ref(false)
 const newForm = ref({ question: '', answer: '' })
+
+// 編集中・追加中の入力や並べ替えを保存せずにページを離れようとしたら確かめる
+const editingItem = computed(() => localItems.value.find((i) => i.id === editingId.value))
+useUnsavedGuard(() =>
+  isOrderChanged.value ||
+  (!!editingItem.value && (editForm.value.question !== editingItem.value.question || editForm.value.answer !== editingItem.value.answer)) ||
+  (creating.value && !!(newForm.value.question || newForm.value.answer))
+)
 
 const startEdit = (item) => {
   editingId.value = item.id
@@ -172,7 +181,7 @@ const saveCreate = async () => {
         type="search"
         placeholder="キーワードで検索"
         aria-label="キーワードで検索"
-        class="search-input"
+        class="search-input" enterkeyhint="search" @keydown.enter="$event.target.blur()"
       />
     </div>
 

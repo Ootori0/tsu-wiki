@@ -1,4 +1,5 @@
 <script setup>
+definePageMeta({ title: 'PC' })
 const route = useRoute()
 const router = useRouter()
 
@@ -68,7 +69,7 @@ const selectedPc = ref(null)
           {{ v.label }}
         </button>
       </div>
-      <input v-model="searchText" type="search" placeholder="名前・事務所で検索" class="search-input" />
+      <input v-model="searchText" type="search" placeholder="名前・事務所で検索" aria-label="名前・事務所で検索" class="search-input" enterkeyhint="search" @keydown.enter="$event.target.blur()" />
       <select v-model="affiliationFilter" class="affiliation-select" aria-label="所属で絞り込み">
         <option value="">すべての所属</option>
         <option v-for="a in allAffiliations ?? []" :key="a.id" :value="a.name">{{ a.name }}</option>

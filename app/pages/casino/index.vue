@@ -1,5 +1,5 @@
 <script setup>
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ middleware: 'auth', title: 'カジノ' })
 
 const { myPcs, refreshMyPcs, selectedPcId, selectedPc } = await useMyPcs()
 
@@ -182,6 +182,7 @@ const play = async () => {
             min="1"
             step="1"
             class="bet-input"
+            :aria-label="`掛金(${betUnit}${MONEY_UNIT}単位)`"
             :disabled="playing || isLedger"
           />
           <span class="bet-unit"><span class="bet-suffix">{{ betSuffix }}</span>{{ MONEY_UNIT }}</span>

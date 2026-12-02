@@ -122,14 +122,16 @@ const submit = async (sign) => {
         <input
           v-model.number="amount"
           type="number"
+          inputmode="numeric"
           min="1"
           step="1"
           placeholder="金額"
+          aria-label="金額"
           class="money-input"
         />
         <span class="money-unit">{{ MONEY_UNIT }}</span>
       </div>
-      <input v-model="reason" type="text" placeholder="理由(例: セッション報酬)" class="money-input reason" />
+      <input v-model="reason" type="text" placeholder="理由(例: セッション報酬)" aria-label="理由" class="money-input reason" />
       <div class="money-actions">
         <button class="money-btn plus" :disabled="!canSubmit" @click="submit(1)">増やす</button>
         <button class="money-btn minus" :disabled="!canSubmit" @click="submit(-1)">減らす</button>
@@ -137,7 +139,7 @@ const submit = async (sign) => {
       <p v-if="error" class="money-error">{{ error }}</p>
     </div>
 
-    <button class="logs-toggle" @click="toggleLogs">
+    <button class="logs-toggle" :aria-expanded="showLogs" @click="toggleLogs">
       {{ showLogs ? '▼' : '▶' }} {{ isLedger ? '出納帳' : '所持金の履歴' }}
     </button>
     <div v-if="showLogs" class="logs">

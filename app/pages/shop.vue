@@ -1,5 +1,5 @@
 <script setup>
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ middleware: 'auth', title: '魔法店/武器屋' })
 
 const { myPcs, refreshMyPcs, selectedPcId, selectedPc } = await useMyPcs()
 
@@ -173,7 +173,7 @@ watch(selectedPcId, () => {
 
     <!-- 探す -->
     <div class="finder">
-      <input v-model="searchName" type="search" placeholder="商品名で検索" class="search-input" />
+      <input v-model="searchName" type="search" placeholder="商品名で検索" aria-label="商品名で検索" class="search-input" enterkeyhint="search" @keydown.enter="$event.target.blur()" />
       <div class="finder-row">
         <select v-model="sortKey" class="sort-select" aria-label="並び順">
           <option v-for="o in SORTS" :key="o.value" :value="o.value">{{ o.label }}</option>

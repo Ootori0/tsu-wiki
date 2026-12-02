@@ -9,7 +9,9 @@ export const useToast = () => {
     toasts.value = toasts.value.filter((t) => t.id !== id)
   }
 
-  const show = (message, type = 'success', action = null) => {
+  // once: 同じ文言の通知が出ている間は重ねて出さない(読み込みの失敗が続けて起きたときなど)
+  const show = (message, type = 'success', action = null, { once = false } = {}) => {
+    if (once && toasts.value.some((t) => t.message === message && t.type === type)) return
     const id = `${Date.now()}-${Math.random()}`
     toasts.value = [...toasts.value, { id, message, type, action }]
     setTimeout(() => dismiss(id), action ? DURATION.action : (DURATION[type] ?? DURATION.success))

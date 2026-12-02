@@ -1,4 +1,5 @@
 <script setup>
+definePageMeta({ title: '背景設定集' })
 const { show } = useToast()
 // 追加・編集はログインしている人のみ
 const { user } = useAuth()
@@ -29,6 +30,14 @@ const pendingDeleteId = ref(null)
 
 const creating = ref(false)
 const newForm = ref({ title: '', body: '' })
+
+// 編集中・追加中の入力や並べ替えを保存せずにページを離れようとしたら確かめる
+const editingItem = computed(() => localItems.value.find((i) => i.id === editingId.value))
+useUnsavedGuard(() =>
+  isOrderChanged.value ||
+  (!!editingItem.value && (editForm.value.title !== editingItem.value.title || editForm.value.body !== editingItem.value.body)) ||
+  (creating.value && !!(newForm.value.title || newForm.value.body))
+)
 
 const startEdit = (item) => {
   editingId.value = item.id

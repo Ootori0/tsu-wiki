@@ -1,5 +1,5 @@
 <script setup>
-defineProps({
+const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false,
@@ -16,6 +16,10 @@ defineProps({
   confirmLabel: {
     type: String,
     default: '削除する',
+  },
+  cancelLabel: {
+    type: String,
+    default: 'キャンセル',
   },
   message: {
     type: String,
@@ -34,18 +38,26 @@ const onConfirm = () => {
   emit('update:modelValue', false)
   emit('confirm')
 }
+
+// Esc・戻るでキャンセル。開いたら、削除の確認ではキャンセルに、それ以外は実行ボタンにフォーカスする
+const boxEl = ref(null)
+useDialogBehavior(toRef(props, 'modelValue'), {
+  onClose: onCancel,
+  root: boxEl,
+  focus: () => (props.danger ? '.confirm-cancel' : '.confirm-delete'),
+})
 </script>
 
 <template>
   <Teleport to="body">
     <div v-if="modelValue" class="confirm-overlay" @click.self="onCancel">
-      <div class="confirm-box">
+      <div ref="boxEl" class="confirm-box" role="alertdialog" aria-modal="true" :aria-label="title">
         <div class="confirm-icon">!</div>
         <h2 class="confirm-title">{{ title }}</h2>
         <p class="confirm-message">{{ message }}</p>
 
         <div class="confirm-actions">
-          <button class="confirm-cancel" @click="onCancel">キャンセル</button>
+          <button class="confirm-cancel" @click="onCancel">{{ cancelLabel }}</button>
           <button class="confirm-delete" :class="{ safe: !danger }" @click="onConfirm">{{ confirmLabel }}</button>
         </div>
       </div>
@@ -115,6 +127,7 @@ const onConfirm = () => {
 .confirm-cancel,
 .confirm-delete {
   flex: 1;
+  min-height: 44px;
   padding: 10px;
   font-size: 0.9rem;
   cursor: pointer;

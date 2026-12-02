@@ -30,6 +30,8 @@
 /* ---------- 共通の土台(Sightus のスマホ表示に揃える) ---------- */
 html {
   -webkit-text-size-adjust: 100%;
+  /* Tab で移動したときやページ内の移動で、左上のメニューボタンの下に隠れないようにする */
+  scroll-padding-top: 72px;
 }
 
 body {
@@ -201,5 +203,17 @@ input[type='radio']:disabled {
   .apply-order-btn-sm,
   .cancel-order-btn-sm {
     min-height: 40px;
+  }
+}
+
+/* ---------- 動きを減らす設定の端末では、アニメーションをほぼ止める ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
