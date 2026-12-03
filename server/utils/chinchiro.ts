@@ -24,8 +24,9 @@ export const DEFAULT_PAYOUTS = {
   hifumi: -2,
 }
 
-export const BET_UNIT = 100 // 掛金は100万円単位(所持金は万円単位)
+export const BET_UNIT = 10 // 掛金は10万円単位で、最低も10万円(所持金は万円単位)
 export const MAX_ROLLS = 3
+export const MAX_BET = 1000 // 掛金の上限(1000万円)
 export const LEDGER_BET = 100 // 出納帳のPCの掛金(100万円固定)
 export const DAILY_PLAY_LIMIT = 8 // PCごとの1日のプレイ回数上限の既定値(日本時間0時に戻る。管理画面で変えられる)
 export const MAX_DAILY_PLAY_LIMIT = 1000

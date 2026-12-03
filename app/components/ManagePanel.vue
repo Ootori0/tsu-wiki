@@ -690,7 +690,7 @@ const savePayouts = async () => {
 
       <div class="box">
         <h2 class="box-title">チンチロの倍率</h2>
-        <p class="item-meta">入力するのは掛金に対する所持金の増減(マイナスは負け)。カジノ画面では1を足した払い戻し倍率で表示されます。小数第2位まで指定できます。</p>
+        <p class="item-meta">入力するのは掛金に対する所持金の増減(マイナスは負け)。カジノ画面では1を足した払い戻し倍率で表示されます。小数第2位まで指定できます(増減額の万円未満は四捨五入)。</p>
         <table class="payout-table">
           <tbody>
             <tr>
