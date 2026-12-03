@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   const { pcId, bet } = (await readBody(event)) ?? {}
   const betNum = Number(bet)
   if (!Number.isInteger(betNum) || betNum < BET_UNIT || betNum % BET_UNIT !== 0) {
-    throw createError({ statusCode: 400, statusMessage: '掛金は100万円単位で指定してください' })
+    throw createError({ statusCode: 400, statusMessage: `掛金は${BET_UNIT}万円単位で指定してください` })
   }
   if (betNum > MAX_BET) {
     throw createError({ statusCode: 400, statusMessage: `掛金の上限は${MAX_BET}万円です` })

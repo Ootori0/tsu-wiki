@@ -6,7 +6,7 @@ const { myPcs, refreshMyPcs, selectedPcId, selectedPc } = await useMyPcs()
 const { data: payoutData } = await useCachedFetch('/api/casino/chinchiro/payouts', {
   key: 'chinchiro-payouts',
 })
-const betUnit = computed(() => payoutData.value?.betUnit ?? 100)
+const betUnit = computed(() => payoutData.value?.betUnit ?? 10)
 const maxBet = computed(() => payoutData.value?.maxBet ?? 1000)
 
 const { data: gamesData, refresh: refreshGames } = await useFetch('/api/casino/chinchiro/games', {
@@ -33,7 +33,7 @@ watch(isLedger, (v) => {
 }, { immediate: true })
 const betPresets = [100, 500, 1000]
 
-// 入力欄は掛金の単位(100万円)の何倍かを入れる(「3」で300万円)。下2桁の「00」は入力欄の後ろに固定で表示する
+// 入力欄は掛金の単位(10万円)の何倍かを入れる(「3」で30万円)。下の桁の「0」は入力欄の後ろに固定で表示する
 const betCount = computed({
   get: () => bet.value / betUnit.value,
   set: (v) => {
@@ -41,6 +41,8 @@ const betCount = computed({
   },
 })
 const betSuffix = computed(() => String(betUnit.value).replace(/^1/, ''))
+// 入力を始める桁(10万円単位なら十の位)
+const betDigit = computed(() => ({ 1: '十', 2: '百', 3: '千' })[betSuffix.value.length] ?? '一')
 
 const playing = ref(false)
 const errorMessage = ref('')
@@ -174,7 +176,7 @@ const play = async () => {
 
       <!-- 掛金 -->
       <div class="bet">
-        <label class="bet-label">掛金({{ betUnit }}{{ MONEY_UNIT }}単位・上限{{ formatMoney(maxBet) }}・百の位から入力)</label>
+        <label class="bet-label">掛金({{ betUnit }}{{ MONEY_UNIT }}単位・上限{{ formatMoney(maxBet) }}・{{ betDigit }}の位から入力)</label>
         <div class="bet-row">
           <input
             v-model.number="betCount"
