@@ -7,6 +7,7 @@ const { data: payoutData } = await useCachedFetch('/api/casino/chinchiro/payouts
   key: 'chinchiro-payouts',
 })
 const betUnit = computed(() => payoutData.value?.betUnit ?? 100)
+const maxBet = computed(() => payoutData.value?.maxBet ?? 1000)
 
 const { data: gamesData, refresh: refreshGames } = await useFetch('/api/casino/chinchiro/games', {
   key: 'chinchiro-games',
@@ -48,7 +49,7 @@ const rollingDice = ref(null) // 振っている最中の出目 [{ value, rollin
 const result = ref(null)
 
 const betValid = computed(() =>
-  Number.isInteger(bet.value) && bet.value >= betUnit.value && bet.value % betUnit.value === 0
+  Number.isInteger(bet.value) && bet.value >= betUnit.value && bet.value <= maxBet.value && bet.value % betUnit.value === 0
 )
 const canPlay = computed(() =>
   !!selectedPc.value && betValid.value && (selectedPc.value.money_mode === 'ledger' || selectedPc.value.money >= bet.value) && remainingPlays.value > 0 && !playing.value
@@ -173,13 +174,14 @@ const play = async () => {
 
       <!-- 掛金 -->
       <div class="bet">
-        <label class="bet-label">掛金({{ betUnit }}{{ MONEY_UNIT }}単位・百の位から入力)</label>
+        <label class="bet-label">掛金({{ betUnit }}{{ MONEY_UNIT }}単位・上限{{ formatMoney(maxBet) }}・百の位から入力)</label>
         <div class="bet-row">
           <input
             v-model.number="betCount"
             type="number"
             inputmode="numeric"
             min="1"
+            :max="maxBet / betUnit"
             step="1"
             class="bet-input"
             :aria-label="`掛金(${betUnit}${MONEY_UNIT}単位)`"
@@ -199,7 +201,8 @@ const play = async () => {
             {{ formatMoney(p) }}
           </button>
         </div>
-        <p v-if="!betValid" class="error-text">掛金は{{ formatMoney(betUnit) }}単位で指定してください</p>
+        <p v-if="bet > maxBet" class="error-text">掛金の上限は{{ formatMoney(maxBet) }}です</p>
+        <p v-else-if="!betValid" class="error-text">掛金は{{ formatMoney(betUnit) }}単位で指定してください</p>
         <p v-else-if="selectedPc && selectedPc.money_mode !== 'ledger' && selectedPc.money < bet" class="error-text">所持金が掛金に足りません</p>
         <p v-if="selectedPc && remainingPlays === 0" class="error-text">今日はもう遊べません(1日{{ dailyLimit }}回まで)</p>
         <p v-if="selectedPc" class="plays-left">今日の残り: {{ remainingPlays }} / {{ dailyLimit }}回</p>

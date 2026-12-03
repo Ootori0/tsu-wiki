@@ -1,7 +1,7 @@
 import { getSessionUser } from '../../../utils/session'
 import { isAdmin } from '../../../utils/permission'
 import {
-  BET_UNIT, LEDGER_BET, loadPayouts, loadDealer, dealerDeltaOf, playChinchiro, countPlaysToday, todayStartUtc,
+  BET_UNIT, MAX_BET, LEDGER_BET, loadPayouts, loadDealer, dealerDeltaOf, playChinchiro, countPlaysToday, todayStartUtc,
 } from '../../../utils/chinchiro'
 
 export default defineEventHandler(async (event) => {
@@ -17,6 +17,9 @@ export default defineEventHandler(async (event) => {
   const betNum = Number(bet)
   if (!Number.isInteger(betNum) || betNum < BET_UNIT || betNum % BET_UNIT !== 0) {
     throw createError({ statusCode: 400, statusMessage: '掛金は100万円単位で指定してください' })
+  }
+  if (betNum > MAX_BET) {
+    throw createError({ statusCode: 400, statusMessage: `掛金の上限は${MAX_BET}万円です` })
   }
 
   const pc = await db.prepare('SELECT id, created_by, money, money_mode FROM pcs WHERE id = ?').bind(pcId).first()
