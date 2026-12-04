@@ -231,6 +231,10 @@ const { data: shopItems, refresh: refreshShopItems } = await useFetch('/api/shop
 const { data: allPurchases, refresh: refreshAllPurchases } = await useFetch('/api/shop/purchases', {
   key: 'admin-purchases',
 })
+// PCの持ち主が「自分のPCの出品」から変えた価格・在庫
+const { data: listingEdits, refresh: refreshListingEdits } = await useFetch('/api/shop/listing-edits', {
+  key: 'admin-listing-edits',
+})
 
 const { data: allPcs } = await useCachedFetch('/api/pcs', { key: 'pcs-list' })
 
@@ -610,6 +614,19 @@ const savePayouts = async () => {
           <span class="purchase-side">
             <span class="user-row-name">{{ formatMoney(p.total) }}</span>
             <button v-if="canDeleteHistory" class="delete-btn" @click="deleteHistory('purchase', p.id)">削除</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2 class="box-title">出品者による価格・在庫の変更(最新100件)</h2>
+        <button class="edit-btn reload-btn" @click="refreshListingEdits()">再読み込み</button>
+        <p v-if="!listingEdits?.length" class="item-meta">まだありません</p>
+        <div v-for="e in listingEdits ?? []" :key="e.id" class="list-row">
+          <span class="item-meta">
+            {{ formatDateTime(e.created_at) }}<br />
+            {{ e.user_name }}: {{ e.item_name }}<br />
+            {{ describeShopEdit(e) }}
           </span>
         </div>
       </div>

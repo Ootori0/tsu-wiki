@@ -201,6 +201,54 @@ const magicSections = computed(() => [
   { id: 'items', title: 'あなたの魔道具・AF一覧', list: itemMagicsAll.value, type: '魔道具', count: itemMagicsAll.value.length },
 ])
 
+// --- 自分のPCの出品(自分のPCが通常販売の販売者になっている商品。価格と在庫を変えられる) ---
+// 在庫は買われると変わるので、開くたびに読み直す
+const { data: listings, refresh: refreshListings } = await useFetch('/api/shop/listings', {
+  key: 'my-listings',
+})
+const listingSections = computed(() =>
+  listings.value?.length ? [{ id: 'listings', title: '自分のPCの出品', count: listings.value.length }] : []
+)
+const listingStock = (item) => (item.stock === null ? '無制限' : `${item.stock}${item.set_size > 1 ? 'セット' : '個'}`)
+const listingDialogOpen = ref(false)
+const listingSaving = ref(false)
+const listingEditing = ref(null)
+const listingForm = ref({ price: 0, stock: 0 })
+const openListingEdit = (item) => {
+  listingEditing.value = item
+  listingForm.value = { price: item.price, stock: item.stock ?? '' }
+  listingDialogOpen.value = true
+}
+const listingFormValid = computed(() => {
+  const { price, stock } = listingForm.value
+  const okInt = (v) => typeof v === 'number' && Number.isInteger(v) && v >= 0
+  // 在庫の空欄(無制限)は、いま無制限の商品だけ
+  return okInt(price) && (okInt(stock) || (stock === '' && listingEditing.value?.stock === null))
+})
+const saveListing = async () => {
+  const item = listingEditing.value
+  if (!item || !listingFormValid.value) return
+  listingSaving.value = true
+  try {
+    const res = await $fetch(`/api/shop/listings/${item.id}`, {
+      method: 'PUT',
+      body: { price: listingForm.value.price, stock: listingForm.value.stock, expectedStock: item.stock },
+    })
+    listingDialogOpen.value = false
+    if (res.changed) {
+      await refreshListings()
+      // 店の一覧も次に開いたときに読み込み直す
+      clearNuxtData('shop-items')
+      show('出品を保存しました')
+    }
+  } catch (e) {
+    show(e?.data?.statusMessage ?? '保存に失敗しました', 'error')
+    if (e?.statusCode === 409) await refreshListings()
+  } finally {
+    listingSaving.value = false
+  }
+}
+
 const myPcItems = computed(() =>
   (fetchedPcs.value ?? []).map((pc) => ({ ...pc, title: pcTitle(pc) }))
 )
@@ -1188,6 +1236,43 @@ const confirmPcDelete = async () => {
       </template>
     </AccordionList>
 
+    <!-- 自分のPCの出品: 自分のPCが販売者の商品。価格と在庫を変えられる(変えたら履歴に残り、KPも見られる) -->
+    <AccordionList v-if="listingSections.length" :items="listingSections" storage-key="mypage-listings" class="section-accordion">
+      <template #title="{ item }">
+        <span class="section-title">{{ item.title }}</span>
+        <span class="section-count">{{ item.count }}件</span>
+      </template>
+      <template #detail>
+        <div class="section-body">
+          <AccordionList :items="listings" title-key="name" class="ruled-list">
+            <template #title="{ item }">
+              <span>{{ item.name }}</span>
+              <span class="listing-summary">{{ formatMoney(item.price) }} / 在庫 {{ listingStock(item) }}</span>
+            </template>
+            <template #detail="{ item }">
+              <div class="view-mode">
+                <p class="meta-line">{{ item.shop }}{{ item.shop_category ? ` / ${item.shop_category}` : '' }}{{ item.set_size > 1 ? ` / ${item.set_size}個セット` : '' }}</p>
+                <p class="meta-line">価格: {{ formatMoney(item.price) }} / 在庫: {{ listingStock(item) }}</p>
+                <p v-for="s in item.sellers" :key="s.pcId" class="meta-line">
+                  {{ s.pcName }}: 1{{ item.set_size > 1 ? 'セット' : '個' }}売れるごとに +{{ formatMoney(s.amount) }}
+                </p>
+                <p v-if="item.discount_price !== null && item.discount_stock > 0" class="meta-line">
+                  割引販売中({{ formatMoney(item.discount_price) }}・残り{{ item.discount_stock }})。割引の在庫がある間はそちらが先に売れます
+                </p>
+                <button class="edit-btn" @click="openListingEdit(item)">価格・在庫を変える</button>
+                <template v-if="item.edits.length">
+                  <p class="view-label">変更の履歴</p>
+                  <p v-for="e in item.edits" :key="e.id" class="meta-line">
+                    {{ formatDateTime(e.created_at) }} {{ e.user_name }}: {{ describeShopEdit(e) }}
+                  </p>
+                </template>
+              </div>
+            </template>
+          </AccordionList>
+        </div>
+      </template>
+    </AccordionList>
+
     <!-- 保存していないPCの変更があるときだけ、画面左下に出す -->
     <Transition name="save-bar">
       <div v-if="dirtyIds.length" class="save-bar" role="status">
@@ -1474,6 +1559,31 @@ const confirmPcDelete = async () => {
     </FormDialog>
 
     <!-- PCの記入・編集 -->
+    <FormDialog
+      v-model="listingDialogOpen"
+      :title="`出品の編集: ${listingEditing?.name ?? ''}`"
+      :save-disabled="listingSaving || !listingFormValid"
+      @save="saveListing"
+    >
+      <label class="edit-label" for="listing-price">価格({{ MONEY_UNIT }}{{ listingEditing?.set_size > 1 ? '・1セット' : '' }})</label>
+      <input id="listing-price" v-model.number="listingForm.price" type="number" inputmode="numeric" min="0" step="1" class="edit-input" />
+      <label class="edit-label" for="listing-stock">在庫({{ listingEditing?.set_size > 1 ? 'セット数' : '個数' }})</label>
+      <input
+        id="listing-stock"
+        v-model.number="listingForm.stock"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        step="1"
+        class="edit-input"
+        :placeholder="listingEditing?.stock === null ? '無制限' : ''"
+      />
+      <p class="markdown-hint">
+        {{ listingEditing?.stock === null ? '空欄のままなら無制限のままです。数を入れると、その数だけ売れます。' : '在庫を無制限にすることはできません(KPに頼んでください)。' }}
+        変更は履歴に残り、KPも見られます。売れたときに入る金額は変わりません。
+      </p>
+    </FormDialog>
+
     <FormDialog
       v-model="pcDialogOpen"
       title="PCの作成"
@@ -1818,6 +1928,13 @@ const confirmPcDelete = async () => {
 
 .section-body {
   padding: 12px;
+}
+
+.listing-summary {
+  margin-left: 8px;
+  font-size: 0.75rem;
+  font-weight: normal;
+  opacity: 0.7;
 }
 
 .money-open-btn {
