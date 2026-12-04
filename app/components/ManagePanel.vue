@@ -872,7 +872,7 @@ const savePayouts = async () => {
 
 <style scoped>
 .page {
-  max-width: 480px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 72px 16px 48px;
   box-sizing: border-box;
@@ -886,27 +886,34 @@ const savePayouts = async () => {
 }
 
 /* 横スクロールだと隠れたタブに気づけないので、折り返して全タブを見せる */
+/* 同じ幅の札を格子に並べ、列をそろえて探しやすくする */
 .tab-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 6px;
   margin: 0 0 16px;
 }
 
 .tab-btn {
+  min-height: 40px;
   border: 1px solid var(--color-text, #000);
   background: var(--color-bg, #fff);
   color: var(--color-text, #000);
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  padding: 6px 8px;
+  font-size: 0.82rem;
   cursor: pointer;
-  flex-shrink: 0;
   white-space: nowrap;
+  transition: background-color var(--transition);
+}
+
+.tab-btn:hover:not(.active) {
+  background: var(--color-accent-soft);
 }
 
 .tab-btn.active {
   background: var(--color-accent, #ffd400);
   font-weight: bold;
+  box-shadow: var(--shadow-sm);
 }
 
 .box {

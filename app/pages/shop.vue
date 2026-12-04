@@ -37,6 +37,12 @@ const SORTS = [
   { value: 'price-desc', label: '高い順' },
 ]
 const hideSoldOut = ref(false)
+// 絞り込み(名前・分類・売り切れを隠す)をまとめて外す
+const clearFilters = () => {
+  searchName.value = ''
+  activeCategory.value = ''
+  hideSoldOut.value = false
+}
 
 // 魔法店の分類での絞り込み(空 = すべて)。武器屋に切り替えたら外す
 const activeCategory = ref('')
@@ -186,9 +192,10 @@ watch(selectedPcId, () => {
     </div>
 
     <!-- 名称と値段を並べ、開くと詳細と購入欄が出る -->
-    <p v-if="shopItems.length === 0" class="empty">
+    <div v-if="shopItems.length === 0" class="empty">
       {{ shopTotal === 0 ? '商品がありません' : '条件に合う商品がありません' }}
-    </p>
+      <button v-if="shopTotal > 0" class="empty-action" @click="clearFilters">条件をすべて解除</button>
+    </div>
     <AccordionList :items="shopItems" class="item-list">
       <template #title="{ item }">
         <span class="item-head" :class="{ soldout: soldOut(item) }">
@@ -294,7 +301,7 @@ watch(selectedPcId, () => {
 
 <style scoped>
 .page {
-  max-width: 480px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 72px 16px 48px;
   box-sizing: border-box;

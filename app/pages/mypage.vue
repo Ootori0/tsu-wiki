@@ -806,7 +806,7 @@ const confirmPcDelete = async () => {
 
 <template>
   <div class="page">
-    <h1 class="page-title">ユーザーページ</h1>
+    <h1 class="page-title">マイページ</h1>
 
     <!-- アカウント情報 -->
     <div class="box account-box">
@@ -1563,7 +1563,7 @@ const confirmPcDelete = async () => {
 
 <style scoped>
 .page {
-  max-width: 480px;
+  max-width: var(--page-width);
   margin: 0 auto;
   /* 下は画面左下の保存バーに隠れないよう広めに空ける */
   padding: 72px 16px 96px;
