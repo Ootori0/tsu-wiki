@@ -12,6 +12,7 @@ const selectedTags = ref([])
 // タグの一覧は折りたたんでおき、押すと開く
 const tagFilterOpen = ref(false)
 const selectedPerms = ref([])
+const permFilterOpen = ref(false)
 
 // admin/KP/SKP のみ公開権限で絞り込み可能
 const { user } = useAuth()
@@ -57,6 +58,17 @@ const filteredItems = computed(() => {
 
   return list
 })
+
+// 絞り込みの条件が1つでもあるか(「すべて」以外の種類・名前・タグ・公開権限)
+const hasFilter = computed(() =>
+  activeTab.value !== 'すべて' || !!searchName.value || selectedTags.value.length > 0 || selectedPerms.value.length > 0
+)
+const clearFilters = () => {
+  activeTab.value = 'すべて'
+  searchName.value = ''
+  selectedTags.value = []
+  selectedPerms.value = []
+}
 
 const toggleTag = (tagName) => {
   const idx = selectedTags.value.indexOf(tagName)
@@ -110,7 +122,7 @@ const togglePerm = (permName) => {
           </svg>
         </span>
       </button>
-      <div class="tag-filter-outer" :class="{ open: tagFilterOpen }">
+      <div class="tag-filter-outer" :class="{ open: tagFilterOpen }" :inert="!tagFilterOpen">
         <div class="tag-filter-inner">
           <div class="tag-chip-list">
             <button
@@ -128,23 +140,40 @@ const togglePerm = (permName) => {
       </div>
     </div>
 
-    <!-- 公開権限で絞り込み(admin/KP/SKPのみ) -->
-    <div v-if="canFilterByPerm" class="tag-filter">
-      <span class="tag-filter-label">公開権限で絞り込み</span>
-      <div class="tag-chip-list">
-        <button
-          v-for="perm in allPermsList ?? []"
-          :key="perm.id"
-          class="tag-chip"
-          :class="{ active: selectedPerms.includes(perm.name) }"
-          @click="togglePerm(perm.name)"
-        >
-          {{ perm.name }}
-        </button>
+    <!-- 公開権限で絞り込み(admin/KP/SKPのみ)。タグと同じく折りたたんでおく -->
+    <div v-if="canFilterByPerm && (allPermsList ?? []).length" class="tag-filter">
+      <button class="tag-filter-toggle" :aria-expanded="permFilterOpen" @click="permFilterOpen = !permFilterOpen">
+        <span class="tag-filter-label">公開権限で絞り込み</span>
+        <span v-if="selectedPerms.length" class="tag-filter-count">{{ selectedPerms.length }}件選択中</span>
+        <span class="tag-filter-icon" :class="{ open: permFilterOpen }">
+          <svg viewBox="0 0 24 24" width="12" height="12">
+            <path d="M8 5l8 7-8 7z" fill="currentColor" />
+          </svg>
+        </span>
+      </button>
+      <div class="tag-filter-outer" :class="{ open: permFilterOpen }" :inert="!permFilterOpen">
+        <div class="tag-filter-inner">
+          <div class="tag-chip-list">
+            <button
+              v-for="perm in allPermsList ?? []"
+              :key="perm.id"
+              class="tag-chip"
+              :class="{ active: selectedPerms.includes(perm.name) }"
+              @click="togglePerm(perm.name)"
+            >
+              {{ perm.name }}
+            </button>
+          </div>
+          <button v-if="selectedPerms.length" class="tag-clear" @click="selectedPerms = []">選択を解除</button>
+        </div>
       </div>
     </div>
 
-    <p v-if="filteredItems.length === 0" class="empty">該当する魔法がありません</p>
+    <p v-if="hasFilter && filteredItems.length" class="result-count">{{ filteredItems.length }}件が該当</p>
+    <div v-if="filteredItems.length === 0" class="empty">
+      {{ hasFilter ? '条件に合う魔法がありません' : 'まだ魔法がありません' }}
+      <button v-if="hasFilter" class="empty-action" @click="clearFilters">条件をすべて解除</button>
+    </div>
     <AccordionList :items="filteredItems" title-key="name">
       <template #detail="{ item }">
         <div class="magic-detail">
@@ -159,10 +188,16 @@ const togglePerm = (permName) => {
 
 <style scoped>
 .page {
-  max-width: 480px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 72px 16px 48px;
   box-sizing: border-box;
+}
+
+.result-count {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  opacity: 0.7;
 }
 
 .page-title {

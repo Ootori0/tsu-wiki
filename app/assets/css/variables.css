@@ -25,6 +25,15 @@
   --menu-transition: 0.3s ease;
 
   --transition: 0.15s ease;
+
+  /* 本文の幅: スマホ・タブレットは480px、PCでは読みやすい範囲で広げる */
+  --page-width: 480px;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-width: 600px;
+  }
 }
 
 /* ---------- 共通の土台(Sightus のスマホ表示に揃える) ---------- */
@@ -73,6 +82,15 @@ button {
 
 a {
   color: inherit;
+}
+
+/* 押した瞬間に少し沈ませて、押せたことが指に伝わるようにする */
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 :focus-visible {
@@ -176,6 +194,23 @@ input[type='radio']:disabled {
   margin: 0 0 8px;
 }
 
+/* 絞り込みで何も出ないとき、その場で条件を外せるようにする */
+.empty-action {
+  display: block;
+  margin: 8px auto 0;
+  padding: 6px 12px;
+  border: 1px solid var(--color-text);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.empty-action:hover {
+  background: var(--color-accent-soft);
+}
+
 /* ---------- タッチ操作: 小さいボタンも指で押せる高さにする ---------- */
 @media (pointer: coarse) {
   .tab-btn,
@@ -201,7 +236,8 @@ input[type='radio']:disabled {
   .edit-done-btn,
   .drawer-logout-btn,
   .apply-order-btn-sm,
-  .cancel-order-btn-sm {
+  .cancel-order-btn-sm,
+  .empty-action {
     min-height: 40px;
   }
 }
