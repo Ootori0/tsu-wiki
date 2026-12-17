@@ -126,6 +126,7 @@ CREATE TABLE shop_items (
   set_size INTEGER NOT NULL DEFAULT 1 CHECK (set_size >= 1), -- N個セット販売(価格・在庫はセット単位)
   item_category TEXT NOT NULL DEFAULT 'storage' CHECK (item_category IN ('cargo', 'equipment', 'storage')), -- 買ったとき所持品のどこに入れるか
   item_modifiers TEXT NOT NULL DEFAULT '{}', -- ステータスへの補正 JSON
+  listed_by INTEGER, -- 魔陵が自作で出品した商品の出品者(ユーザー)。KP が登録した商品は NULL
   sort_order INTEGER DEFAULT 0,
   created_at TEXT DEFAULT (datetime('now')),
   updated_at TEXT DEFAULT (datetime('now'))
@@ -323,3 +324,17 @@ CREATE TABLE invites (
   created_at TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX idx_invites_created_at ON invites (created_at);
+CREATE TABLE shop_item_edits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id INTEGER,
+  item_name TEXT NOT NULL,
+  user_id INTEGER,
+  user_name TEXT NOT NULL,
+  old_price INTEGER NOT NULL,
+  new_price INTEGER NOT NULL,
+  old_stock INTEGER, -- NULL=無制限
+  new_stock INTEGER,
+  note TEXT NOT NULL DEFAULT '', -- 出品・割引・取り下げなどの操作の内容
+  created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX idx_shop_item_edits_item ON shop_item_edits (item_id, created_at);

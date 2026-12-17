@@ -83,6 +83,7 @@ const groups = computed(() => [
     links: [
       ...(user.value ? [{ to: '/mypage', label: 'マイページ', icon: 'mdi-account-circle-outline' }] : []),
       ...(user.value?.permissions?.includes('KP') ? [{ to: '/kp', label: 'KP画面', icon: 'mdi-dice-multiple-outline' }] : []),
+      ...(user.value?.permissions?.some((p) => p === '魔陵' || p === 'admin') ? [{ to: '/maryo', label: '魔陵', icon: 'mdi-storefront-edit-outline' }] : []),
       ...(user.value?.permissions?.includes('admin') ? [{ to: '/admin', label: '管理者画面', icon: 'mdi-shield-crown-outline' }] : []),
     ],
   },

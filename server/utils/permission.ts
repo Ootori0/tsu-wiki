@@ -33,3 +33,10 @@ export function isManager(userPermissions) {
   if (!userPermissions) return false
   return userPermissions.includes('admin') || userPermissions.includes('KP')
 }
+
+// 権限「魔陵」: 既存商品の割引出品と、自作の商品の出品ができる(admin も使える)
+export const MARYO = '魔陵'
+export function isMaryo(userPermissions) {
+  if (!userPermissions) return false
+  return userPermissions.includes(MARYO) || userPermissions.includes('admin')
+}
