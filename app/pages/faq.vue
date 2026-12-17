@@ -186,7 +186,10 @@ const saveCreate = async () => {
     </div>
 
     <p v-if="localItems.length === 0" class="empty">まだ項目がありません</p>
-    <p v-else-if="shownItems.length === 0" class="empty">「{{ searchQuery.trim() }}」に合う項目はありません</p>
+    <div v-else-if="shownItems.length === 0" class="empty">
+      「{{ searchQuery.trim() }}」に合う項目はありません
+      <button class="empty-action" @click="searchQuery = ''">検索をやめる</button>
+    </div>
     <AccordionList
       :items="shownItems"
       title-key="question"
@@ -267,7 +270,7 @@ const saveCreate = async () => {
 
 <style scoped>
 .page {
-  max-width: 480px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 72px 16px 48px;
   box-sizing: border-box;

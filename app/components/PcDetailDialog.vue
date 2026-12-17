@@ -88,7 +88,7 @@ const statOf = (k) => {
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 1800; /* 上部バー(1010)より上、入力のポップアップ(1900)より下 */
   background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;

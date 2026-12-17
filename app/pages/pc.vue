@@ -111,7 +111,10 @@ const selectedPc = ref(null)
     <PcTierTable v-else :pcs="filteredPcs" @select="selectedPc = $event" />
 
     <p v-if="(fetchedPcs ?? []).length === 0" class="empty">PCが登録されていません</p>
-    <p v-else-if="filteredPcs.length === 0" class="empty">条件に合うPCがいません</p>
+    <div v-else-if="filteredPcs.length === 0" class="empty">
+      条件に合うPCがいません
+      <button class="empty-action" @click="searchText = ''; affiliationFilter = ''">条件をすべて解除</button>
+    </div>
 
     <PcDetailDialog v-model="selectedPc" />
   </div>
@@ -119,7 +122,7 @@ const selectedPc = ref(null)
 
 <style scoped>
 .page {
-  max-width: 480px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 72px 16px 48px;
   box-sizing: border-box;
@@ -154,7 +157,7 @@ const selectedPc = ref(null)
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 14px;
 }
 

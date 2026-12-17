@@ -258,7 +258,7 @@ const play = async () => {
 
 <style scoped>
 .page {
-  max-width: 480px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 72px 16px 48px;
   box-sizing: border-box;
