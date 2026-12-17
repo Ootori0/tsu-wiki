@@ -55,6 +55,11 @@ export default defineEventHandler(async (event) => {
     db.prepare(
       `UPDATE shop_items SET price = ?4, stock = ?5, updated_at = datetime('now') WHERE ${unchanged}`
     ).bind(id, item.price, item.stock, priceNum, stockNum),
+    // 魔陵が自作で出品した商品は、売れたら価格がそのまま入る(販売者の金額を新しい価格に合わせる。上の変更が入ったときだけ)
+    db.prepare(
+      `UPDATE shop_item_sellers SET amount = ?2 WHERE item_id = ?1
+       AND EXISTS (SELECT 1 FROM shop_items WHERE id = ?1 AND listed_by IS NOT NULL AND price = ?2 AND stock IS ?3)`
+    ).bind(id, priceNum, stockNum),
   ])
   if (!update.meta.changes) {
     throw createError({ statusCode: 409, statusMessage: 'その間に在庫が変わりました。読み込み直してからもう一度変えてください' })

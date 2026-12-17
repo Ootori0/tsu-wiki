@@ -619,7 +619,7 @@ const savePayouts = async () => {
       </div>
 
       <div class="box">
-        <h2 class="box-title">出品者による価格・在庫の変更(最新100件)</h2>
+        <h2 class="box-title">出品者・魔陵による出品の変更(最新100件)</h2>
         <button class="edit-btn reload-btn" @click="refreshListingEdits()">再読み込み</button>
         <p v-if="!listingEdits?.length" class="item-meta">まだありません</p>
         <div v-for="e in listingEdits ?? []" :key="e.id" class="list-row">

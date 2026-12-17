@@ -1580,7 +1580,7 @@ const confirmPcDelete = async () => {
       />
       <p class="markdown-hint">
         {{ listingEditing?.stock === null ? '空欄のままなら無制限のままです。数を入れると、その数だけ売れます。' : '在庫を無制限にすることはできません(KPに頼んでください)。' }}
-        変更は履歴に残り、KPも見られます。売れたときに入る金額は変わりません。
+        変更は履歴に残り、KPも見られます。{{ listingEditing?.listed_by ? '売れると新しい価格がそのまま入ります。' : '売れたときに入る金額は変わりません。' }}
       </p>
     </FormDialog>
 

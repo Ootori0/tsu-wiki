@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
 
   const [{ results: items }, { results: sellers }, { results: edits }] = await db.batch([
     db.prepare(
-      `SELECT i.id, i.shop, i.shop_category, i.name, i.price, i.stock, i.set_size, i.discount_price, i.discount_stock
+      `SELECT i.id, i.shop, i.shop_category, i.name, i.price, i.stock, i.set_size, i.discount_price, i.discount_stock, i.listed_by
        FROM shop_items i
        WHERE i.id IN (SELECT s.item_id FROM shop_item_sellers s JOIN pcs ON pcs.id = s.pc_id WHERE pcs.created_by = ?1)
        ORDER BY i.shop ASC, i.id DESC`

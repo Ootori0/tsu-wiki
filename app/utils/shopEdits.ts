@@ -5,5 +5,6 @@ export function describeShopEdit(e) {
   const parts = []
   if (e.old_price !== e.new_price) parts.push(`価格 ${formatMoney(e.old_price)} → ${formatMoney(e.new_price)}`)
   if (e.old_stock !== e.new_stock) parts.push(`在庫 ${stockText(e.old_stock)} → ${stockText(e.new_stock)}`)
-  return parts.join(' / ')
+  // 魔陵の出品・割引などは操作の内容を先に書く
+  return [e.note, parts.join(' / ')].filter(Boolean).join(': ')
 }
